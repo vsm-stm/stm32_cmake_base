@@ -270,6 +270,7 @@ after a value are not supported. Here is an example without comments:
   "stack":        "0x400",
   "drivers":      null,
   "drivers_tag":  null,
+  "ethernet":     null,
   "dma_regions":  [],
   "defines":      [],
   "sources":      ["src/main.cpp"],
@@ -304,6 +305,12 @@ after a value are not supported. Here is an example without comments:
   definitions apply to the application, drivers and bootloader through the shared
   `stm32_platform` target. Missing/null/empty adds nothing. Each entry must be
   a nonempty string without semicolons.
+- `ethernet` — optional standalone Ethernet/IP library for STM32F4/F7 devices
+  with an Ethernet MAC. Set `{"repo": "<git URL>", "tag": "<revision>"}` to fetch
+  the selected revision and build its `LAN/` target. Use a revision that provides
+  `LAN/CMakeLists.txt` and `stm32_lan`. Missing or `null` skips the download.
+  Works with `"drivers": null`. The application supplies clocks, the tick and
+  Ethernet IRQ dispatch.
 - `sources` / `include_dirs` — your code and include paths.
 - `bootloader` — `null` / key absent: no bootloader, firmware starts at the
   beginning of flash (no sectors). `{"app_start_sector": N, "repo": "...",
@@ -406,6 +413,9 @@ Use `#if` for numeric values: `#ifdef` checks presence, so it is also true for
 
 ### 2. Configure and build
 
+If you cloned the base for a new application, first run
+[STM32: Init project](#initialize-a-new-project-in-vs-code) in VS Code.
+
 From the repository root:
 
 ```powershell
@@ -435,6 +445,36 @@ After the build, these are created automatically:
 - `.dis`
 
 ## Working from VS Code
+
+### Initialize a new project in VS Code
+
+1. Clone `stm32_cmake_base` into the folder for your application and edit
+   `project.json` for the target MCU.
+2. Open that folder in VS Code and select a configure preset in CMake Tools.
+3. Open **Tasks: Run Task** from the Command Palette and choose **STM32: Init project**.
+   The task uses `cmake` from `PATH` and configures the selected preset.
+
+After CMake successfully generates the build files, the task moves the
+original `.git` to a sibling folder named `<project>.git-base-backup`
+and initializes an empty Git repository on `main`. For example, with
+`motor_control` the backup is `motor_control.git-base-backup`, next to
+`motor_control`. The backup preserves the original history and remotes.
+The new repository is ready for your first commit and your own remote.
+Run the task once, in a standalone clone whose only remote is the base's
+`origin`. If configuration fails, fix the error and run the task again.
+
+To recover the original repository, move the current `.git` aside, then
+move `<project>.git-base-backup` back to `<project>/.git`.
+
+### Update the base of an existing project
+
+Run **STM32: Update base** from **Tasks: Run Task** and enter the target
+base tag. The task gets the tags directly from the base repository,
+shows the files to be replaced or added, and asks for one confirmation.
+It updates `project.json.version` after applying the files. Your own Git
+repository can use any remote.
+
+### Build, flash and debug
 
 The repository already has:
 
@@ -833,6 +873,7 @@ ENOSYS; ошибка вывода даёт EIO/short write; отрицатель
   "stack":        "0x400",
   "drivers":      null,
   "drivers_tag":  null,
+  "ethernet":     null,
   "dma_regions":  [],
   "defines":      [],
   "sources":      ["src/main.cpp"],
@@ -863,6 +904,11 @@ ENOSYS; ошибка вывода даёт EIO/short write; отрицатель
   передаются приложению, драйверам и загрузчику через общий `stm32_platform`.
   Отсутствие ключа, `null` или пустой массив ничего не добавляют. Каждый элемент —
   непустая строка без точки с запятой.
+- `ethernet` — отдельная библиотека Ethernet/IP для STM32F4/F7 с Ethernet MAC.
+  `{"repo": "<URL Git>", "tag": "<версия>"}` скачивает выбранную версию и
+  подключает её `LAN/`. В этой версии должны быть `LAN/CMakeLists.txt` и цель
+  `stm32_lan`. Отсутствие ключа или `null` отключает скачивание. Допускается
+  `"drivers": null`. Такты, системный тик и обработчик ETH настраивает приложение.
 - `sources` / `include_dirs` — ваш код и include-пути.
 - `bootloader` — `null` / ключа нет: без загрузчика, прошивка с начала флеша (никаких секторов). `{"app_start_sector": N, "repo": "...", "tag": "...", "extra_sources": [...]}` (`repo`/`tag`/`extra_sources` необязательны; `repo`/`tag` по умолчанию `vsm-stm/stm32-bootloader`, `main`): загрузчик в начале флеша (секторы `[0, N)`), прошивка — с сектора `N`. Платформа клонирует репозиторий в `Bootloader/` (как `Drivers/`) и собирает его **вторым образом** этим же проектом: берёт списки `sources` / `include_dirs` из его `project.json`; его `CMakeLists.txt` не используется. `stm32-bootloader` — маленькая библиотека (проверка образа, прыжок, флаг обновления), с собственным `main()` — `extra_sources` добавляет реализацию `bl_stay(bl_stay_reason_t)` и её transport/hardware код: файлы ЭТОГО проекта (пути от его `project.json`), которые добавляются к сборке образа загрузчика. `include_dirs` обоих проектов теперь общие в обе стороны: загрузчик видит `include_dirs` этого проекта, а этот проект — `include_dirs` загрузчика (обычно `Bootloader/src`, там — общие для обеих сторон заголовки вроде флага «нужно обновление»; ничего не копипастится). Каждый образ получает `STM32_IMAGE_FLASH_ORIGIN/END`. Образ, не влезший в свои сектора, — ошибка линковки (`region FLASH overflowed`). Прошивка с сектора `N > 0` сама не запустится: при сбросе ядро берёт вектор с `0x08000000` — его должен запускать загрузчик.
 
@@ -942,6 +988,9 @@ stack/heap/data остаются за пределами этих областе
 
 ### 2. Сконфигурируйте и соберите
 
+Если клонировали базу для нового приложения, сначала запустите в VS Code
+[STM32: Init project](#инициализация-нового-проекта-в-vs-code).
+
 Из корня репозитория:
 
 ```powershell
@@ -971,6 +1020,36 @@ build/<preset>/
 - `.dis`
 
 ## Работа из VS Code
+
+### Инициализация нового проекта в VS Code
+
+1. Клонируйте `stm32_cmake_base` в папку приложения и настройте
+   `project.json` под выбранный МК.
+2. Откройте эту папку в VS Code и выберите пресет конфигурации в CMake Tools.
+3. В палитре команд выберите **Tasks: Run Task**, затем **STM32: Init project**.
+   Задача использует `cmake` из `PATH` и конфигурирует выбранный пресет.
+
+После успешной генерации файлов сборки задача переносит исходную `.git`
+в соседнюю папку `<имя проекта>.git-base-backup` и создаёт пустой
+Git-репозиторий с веткой `main`. Например, для папки `motor_control` резервная
+копия будет рядом с ней в `motor_control.git-base-backup`. В ней сохраняются
+исходная история и remotes. В новом репозитории можно сделать первый коммит
+и добавить свой remote. Задачу запускают один раз в отдельном клоне,
+у которого единственный remote — `origin` базы. Если конфигурация
+завершилась ошибкой, исправьте её и запустите задачу снова.
+
+Для восстановления исходного репозитория сначала перенесите текущую `.git`
+в другое место, затем перенесите `<имя проекта>.git-base-backup` обратно
+в `<папка проекта>/.git`.
+
+### Обновление базы в существующем проекте
+
+В **Tasks: Run Task** запустите **STM32: Update base** и введите нужный
+тег базы. Задача скачивает теги напрямую из репозитория базы, показывает
+список замен и добавлений и запрашивает одно подтверждение. После применения
+файлов она обновляет `project.json.version`. У проекта может быть свой remote.
+
+### Сборка, прошивка и отладка
 
 В репозитории уже подготовлены:
 

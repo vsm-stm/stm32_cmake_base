@@ -23,6 +23,10 @@
 	// Changing the tag deletes Drivers/ and downloads the selected version again.
 	"drivers_tag":  null,
 
+	// Optional standalone Ethernet library. The selected revision must provide LAN/CMakeLists.txt.
+	// {"repo": "<git URL>", "tag": "<tag>"}; null/absent disables the download.
+	"ethernet":     null,
+
 	// Optional F7 non-cacheable DMA areas (requires drivers):
 	// [{"name": "adc", "size": "0x4000", "memory": "SRAM2", "mpu_region": 7}]
 	// Addresses are allocated automatically at the selected bank's end.

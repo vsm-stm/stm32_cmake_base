@@ -81,6 +81,7 @@ endfunction()
 #   CFG_use_drivers                     - ON/OFF (see "drivers" below)
 #   CFG_drivers                         - list of optional modules
 #   CFG_drivers_tag                     - Git tag; default main
+#   CFG_use_ethernet CFG_ethernet_{repo,tag} - optional LAN library
 #   CFG_dma_regions                     - flat name/memory/size/MPU-number records
 #   CFG_app_start_sector                - "" or N; bootloader project only
 #                                         (top-level app_start_sector key: image [0, N))
@@ -225,6 +226,26 @@ function(stm32_read_config PATH PREFIX)
 		endif()
 	endif()
 	set(${PREFIX}_drivers_tag "${_drivers_tag}" PARENT_SCOPE)
+
+	set(${PREFIX}_use_ethernet OFF PARENT_SCOPE)
+	string(JSON _eth_type ERROR_VARIABLE _e TYPE "${_cfg}" ethernet)
+	if(NOT _e AND NOT _eth_type STREQUAL "NULL")
+		if(NOT _eth_type STREQUAL "OBJECT")
+			message(FATAL_ERROR "${PATH}: 'ethernet' must be an object or null")
+		endif()
+		foreach(_key IN ITEMS repo tag)
+			string(JSON _type ERROR_VARIABLE _err TYPE "${_cfg}" ethernet ${_key})
+			if(_err OR NOT _type STREQUAL "STRING")
+				message(FATAL_ERROR "${PATH}: 'ethernet.${_key}' must be a nonempty string")
+			endif()
+			string(JSON _value GET "${_cfg}" ethernet ${_key})
+			if(_value STREQUAL "" OR _value MATCHES ";")
+				message(FATAL_ERROR "${PATH}: 'ethernet.${_key}' must be a nonempty string without semicolons")
+			endif()
+			set(${PREFIX}_ethernet_${_key} "${_value}" PARENT_SCOPE)
+		endforeach()
+		set(${PREFIX}_use_ethernet ON PARENT_SCOPE)
+	endif()
 
 	# --- optional non-cacheable DMA areas; hardware/layout checks follow later ---
 	set(_dma_regions "")

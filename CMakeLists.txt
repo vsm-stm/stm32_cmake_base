@@ -191,6 +191,20 @@ if(CFG_use_drivers)
 	list(APPEND _sources ${CFG_driver_sources})
 endif()
 
+if(CFG_use_ethernet)
+	include(FetchContent)
+	FetchContent_Declare(ethernet
+		GIT_REPOSITORY "${CFG_ethernet_repo}"
+		GIT_TAG        "${CFG_ethernet_tag}"
+		SOURCE_SUBDIR  LAN)
+	FetchContent_MakeAvailable(ethernet)
+	if(NOT TARGET stm32_lan)
+		message(FATAL_ERROR "Ethernet: ${CFG_ethernet_tag} does not provide LAN/CMakeLists.txt with the stm32_lan target")
+	endif()
+	target_link_libraries(stm32_lan PRIVATE stm32_platform)
+	list(APPEND _fw_link stm32_lan)
+endif()
+
 stm32_add_firmware(${CFG_name}
 	DMA_REGIONS   ${CFG_dma_regions}
 	${_sector}

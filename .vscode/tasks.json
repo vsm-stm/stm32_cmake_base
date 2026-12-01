@@ -49,6 +49,22 @@
     },
 
     {
+      "label": "STM32: Init project",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "-DPRESET=${command:cmake.activeConfigurePresetName}",
+        "-P",
+        "${workspaceFolder}/cmake/init-project.cmake"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "Configure a clone of the STM32 base and start a fresh Git history"
+    },
+
+    {
       "label": "STM32: Update base",
       "type": "process",
       "options": {
