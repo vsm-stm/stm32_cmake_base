@@ -306,11 +306,10 @@ after a value are not supported. Here is an example without comments:
   `stm32_platform` target. Missing/null/empty adds nothing. Each entry must be
   a nonempty string without semicolons.
 - `ethernet` — optional standalone Ethernet/IP library for STM32F4/F7 devices
-  with an Ethernet MAC. Set `{"repo": "<git URL>", "tag": "<revision>"}` to fetch
-  the selected revision and build its `LAN/` target. Use a revision that provides
-  `LAN/CMakeLists.txt` and `stm32_lan`. Missing or `null` skips the download.
-  Works with `"drivers": null`. The application supplies clocks, the tick and
-  Ethernet IRQ dispatch.
+  with an Ethernet MAC. Set `"ethernet": "v2.0"` to fetch that tag and build its
+  `stm32_lan` target. Missing or `null` skips the download. Works with
+  `"drivers": null`. The application supplies clocks, the tick and Ethernet
+  IRQ dispatch. [f429_eth](https://github.com/vsm-stm/f429_eth)
 - `sources` / `include_dirs` — your code and include paths.
 - `bootloader` — `null` / key absent: no bootloader, firmware starts at the
   beginning of flash (no sectors). `{"app_start_sector": N, "repo": "...",
@@ -905,10 +904,10 @@ ENOSYS; ошибка вывода даёт EIO/short write; отрицатель
   Отсутствие ключа, `null` или пустой массив ничего не добавляют. Каждый элемент —
   непустая строка без точки с запятой.
 - `ethernet` — отдельная библиотека Ethernet/IP для STM32F4/F7 с Ethernet MAC.
-  `{"repo": "<URL Git>", "tag": "<версия>"}` скачивает выбранную версию и
-  подключает её `LAN/`. В этой версии должны быть `LAN/CMakeLists.txt` и цель
+  `"ethernet": "v2.0"` скачивает библиотеку по указанному тегу и подключает цель
   `stm32_lan`. Отсутствие ключа или `null` отключает скачивание. Допускается
   `"drivers": null`. Такты, системный тик и обработчик ETH настраивает приложение.
+  [f429_eth](https://github.com/vsm-stm/f429_eth)
 - `sources` / `include_dirs` — ваш код и include-пути.
 - `bootloader` — `null` / ключа нет: без загрузчика, прошивка с начала флеша (никаких секторов). `{"app_start_sector": N, "repo": "...", "tag": "...", "extra_sources": [...]}` (`repo`/`tag`/`extra_sources` необязательны; `repo`/`tag` по умолчанию `vsm-stm/stm32-bootloader`, `main`): загрузчик в начале флеша (секторы `[0, N)`), прошивка — с сектора `N`. Платформа клонирует репозиторий в `Bootloader/` (как `Drivers/`) и собирает его **вторым образом** этим же проектом: берёт списки `sources` / `include_dirs` из его `project.json`; его `CMakeLists.txt` не используется. `stm32-bootloader` — маленькая библиотека (проверка образа, прыжок, флаг обновления), с собственным `main()` — `extra_sources` добавляет реализацию `bl_stay(bl_stay_reason_t)` и её transport/hardware код: файлы ЭТОГО проекта (пути от его `project.json`), которые добавляются к сборке образа загрузчика. `include_dirs` обоих проектов теперь общие в обе стороны: загрузчик видит `include_dirs` этого проекта, а этот проект — `include_dirs` загрузчика (обычно `Bootloader/src`, там — общие для обеих сторон заголовки вроде флага «нужно обновление»; ничего не копипастится). Каждый образ получает `STM32_IMAGE_FLASH_ORIGIN/END`. Образ, не влезший в свои сектора, — ошибка линковки (`region FLASH overflowed`). Прошивка с сектора `N > 0` сама не запустится: при сбросе ядро берёт вектор с `0x08000000` — его должен запускать загрузчик.
 

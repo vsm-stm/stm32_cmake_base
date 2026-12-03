@@ -194,7 +194,7 @@ endif()
 if(CFG_use_ethernet)
 	include(FetchContent)
 	FetchContent_Declare(ethernet
-		GIT_REPOSITORY "${CFG_ethernet_repo}"
+		GIT_REPOSITORY https://github.com/vsm-stm/f429_eth.git
 		GIT_TAG        "${CFG_ethernet_tag}"
 		SOURCE_SUBDIR  LAN)
 	FetchContent_MakeAvailable(ethernet)

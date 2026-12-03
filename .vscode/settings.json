@@ -1,6 +1,5 @@
 {
-  "cortex-debug.stm32cubeprogrammer": "C:/ST/STM32CubeCLT_1.19.0/STM32CubeProgrammer/bin",
-
+  "cmake.useVsDeveloperEnvironment": "never",
   "cmake.options.statusBarVisibility": "hidden",
   "cmake.options.advanced": {
     "build": {
@@ -24,7 +23,7 @@
       "tooltip": "CMake configure with the active preset"
     },
     {
-      "label": "$(tools) Build",
+      "label": "| $(tools) Build",
       "task": "CMake: Build",
       "tooltip": "Build the project (active preset)"
     },
@@ -39,7 +38,7 @@
       "tooltip": "Build and flash the application"
     },
     {
-      "label": "$(refresh) Reset",
+      "label": "| $(refresh) Reset",
       "task": "STM32Prog: Reset target",
       "tooltip": "Hardware reset of the MCU"
     },
@@ -49,7 +48,7 @@
       "tooltip": "Full chip erase via SWD"
     },
     {
-      "label": "$(run-all) Flash all",
+      "label": "| $(run-all) Flash all",
       "task": "Build + Flash all (bootloader + app)",
       "tooltip": "With a bootloader: build, flash bootloader.elf and the application"
     },
@@ -64,7 +63,7 @@
       "tooltip": "Flash the active CMake launch target via SWD and start it"
     },
     {
-      "label": "$(list) Probes",
+      "label": "| $(list) Probes",
       "task": "STM32Prog: List interfaces",
       "tooltip": "List connected programmers"
     },

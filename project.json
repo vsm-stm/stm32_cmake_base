@@ -3,7 +3,7 @@
 
 	// project name and version (name = target .elf file name)
 	"name":         "firmware",
-	"version":      "4.2",
+	"version":      "4.3",
 
 	// full chip part number, e.g. STM32F446RE, STM32F429ZG, STM32G474RE (single-bank)
 	"device":       "STM32f446ret",
@@ -23,8 +23,8 @@
 	// Changing the tag deletes Drivers/ and downloads the selected version again.
 	"drivers_tag":  null,
 
-	// Optional standalone Ethernet library. The selected revision must provide LAN/CMakeLists.txt.
-	// {"repo": "<git URL>", "tag": "<tag>"}; null/absent disables the download.
+	// Git tag of the optional f429_eth library, e.g. "v2.0".
+	// Leave null or omit the key to skip Ethernet.
 	"ethernet":     null,
 
 	// Optional F7 non-cacheable DMA areas (requires drivers):
